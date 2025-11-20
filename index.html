@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Виртуальды Анатомия Зертханасы</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a5f7a;
+            --secondary-color: #159895;
+            --accent-color: #57C5B6;
+            --light-color: #f8f9fa;
+            --dark-color: #002B5B;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #333;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            min-height: 90vh;
+        }
+        
+        .header {
+            background: var(--dark-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: flex;
+            min-height: 700px;
+        }
+        
+        .image-section {
+            flex: 0 0 350px;
+            padding: 20px;
+            background: var(--light-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        
+        .human-image-container {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .human-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .controls-section {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border-left: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .organ-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .organ-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: var(--light-color);
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .organ-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .organ-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .organ-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+        
+        .organ-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .info-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--light-color);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .default-message {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+        
+        .organ-detail {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .organ-image-container {
+            height: 400px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        
+        .organ-illustration {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .organ-info {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .organ-info h2 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--dark-color);
+            padding-bottom: 5px;
+        }
+        
+        .organ-fact {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .language-selector {
+            margin-bottom: 20px;
+        }
+        
+        .language-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .lang-btn {
+            flex: 1;
+            padding: 8px 10px;
+            background: var(--light-color);
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .lang-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* Sketchfab 3D модель контейнері */
+        .sketchfab-embed-wrapper {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .sketchfab-embed-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 10px;
+        }
+        
+        /* Тест сұрақтары стильдері */
+        .test-section {
+            margin-top: 30px;
+            border-top: 2px solid var(--dark-color);
+            padding-top: 20px;
+        }
+        
+        .test-question {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .test-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .test-option {
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .test-option:hover {
+            background: #f8f9fa;
+        }
+        
+        .test-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .test-option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        
+        .test-option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        .test-option.show-correct {
+            background: #ffc107;
+            color: black;
+            border-color: #ffc107;
+        }
+        
+        .test-results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e2f0fb;
+            border-radius: 8px;
+        }
+        
+        .question-review {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .correct-answer {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .image-section {
+                flex: 0 0 auto;
+                border-left: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+            
+            .organ-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .organ-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .human-image-container {
+                height: 300px;
+            }
+            
+            .organ-image-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // React компонент
+        const { useState, useEffect, useRef } = React;
+
+        // Ағзалар туралы деректер - көптілді
+        const organData = {
+            brain: {
+                kz: {
+                    name: "Ми",
+                    parts: 4,
+                    function: "Ми - адамның орталық жүйке жүйесінің негізгі бөлігі. Ол бас сүйек ішінде орналасқан және барлық дене функцияларын басқарады. Ми ойлау, есте сақтау, сезім, эмоциялар, тіл, қозғалыс және ішкі ағзалардың жұмысын реттеу сияқты маңызды процестерді басқарады.",
+                    details: {
+                        parts: [
+                            { name: "Үлкен ми", location: "top", description: "Ойлау, қозғалыс, сезім орталығы" },
+                            { name: "Мойын миы", location: "bottom", description: "Тыныс алу, жүрек соғуын реттеу" },
+                            { name: "Сұр зат", location: "middle", description: "Ақпаратты өңдеу орталығы" },
+                            { name: "Ақ зат", location: "center", description: "Нейрондарды байланыстыру" }
+                        ]
+                    },
+                    fact: "Ми 86 миллиард нейроннан тұрады және күніне 20 ватт энергия тұтынады. Ол дене салмағының шамамен 2% құрайды, бірақ денедегі оттегі мен глюкозаның 20% тұтынады.",
+                    testQuestions: [
+                        {
+                            question: "Мидың негізгі функциясы қандай?",
+                            options: [
+                                "Қан айналымын реттеу",
+                                "Ойлау, есте сақтау және дене функцияларын басқару",
+                                "Тамақ қорыту",
+                                "Зәр шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Мидың қандай бөлімі тыныс алу мен жүрек соғуын реттейді?",
+                            options: [
+                                "Үлкен ми",
+                                "Мойын миы",
+                                "Сұр зат",
+                                "Ақ зат"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Ми қанша нейроннан тұрады?",
+                            options: [
+                                "10 миллиард",
+                                "86 миллиард",
+                                "100 миллион",
+                                "1 триллион"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Ми дене салмағының қанша пайызын құрайды?",
+                            options: [
+                                "1%",
+                                "2%",
+                                "5%",
+                                "10%"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Мидың қай бөлігі ойлау мен қозғалысты басқарады?",
+                            options: [
+                                "Мойын миы",
+                                "Үлкен ми",
+                                "Ақ зат",
+                                "Сұр зат"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Ми күніне қанша энергия тұтынады?",
+                            options: [
+                                "5 ватт",
+                                "10 ватт",
+                                "20 ватт",
+                                "50 ватт"
+                            ],
+                            correctAnswer: 2
+                        },
+                        {
+                            question: "Мидың қай бөлігі ақпаратты өңдейді?",
+                            options: [
+                                "Ақ зат",
+                                "Сұр зат",
+                                "Мойын миы",
+                                "Үлкен ми"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Мидың қай бөлігі нейрондарды байланыстырады?",
+                            options: [
+                                "Сұр зат",
+                                "Ақ зат",
+                                "Үлкен ми",
+                                "Мойын миы"
+                            ],
+                            correctAnswer: 1
+                        },
+                        {
+                            question: "Ми денедегі оттегінің қанша пайызын тұтынады?",
+                            options: [
+                                "5%",
+                                "10%",
+                                "15%",
+                                "20%"
+                            ],
+                            correctAnswer: 3
+                        },
+                        {
+                            question: "Мидың қай бөлігі эмоцияларды басқарады?",
+                            options: [
+                                "Мойын миы",
+                                "Ақ зат",
+                                "Сұр зат",
+                                "Үлкен ми"
+                            ],
+                            correctAnswer: 3
+                        }
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            heart: {
+                kz: {
+                    name: "Жүрек",
+                    parts: 4,
+                    function: "Жүрек - бұл қан айналымы жүйесінің негізгі ағзасы. Ол төс қуысында орналасқан және қанды дене бойына айдап, оттегі мен қоректік заттарды барлық ұлпаларға таратады. Жүрек төрт камерадан тұрады: екі жүрекше және екі қарынша. Ол үздіксіз жұмыс істейді және күніне шамамен 100,000 рет соғады.",
+                    details: {
+                        parts: [
+                            { name: "Оң жүрекше", location: "top-right", description: "Вена қанын қабылдайды" },
+                            { name: "Оң қарынша", location: "bottom-right", description: "Қанды өкпеге жібереді" },
+                            { name: "Сол жүрекше", location: "top-left", description: "Өкпеден тазарған қанды қабылдайды" },
+                            { name: "Сол қарынша", location: "bottom-left", description: "Қанды аортаға айдайды" }
+                        ]
+                    },
+                    fact: "Жүрек күніне 100,000 рет соғады және тәулігіне 7,600 литр қан айдайды. Балалардың жүрегі ересектерге қарағанда жылдам соғады - жаңа туған нәрестенің жүрегі минутына 120-140 рет соғады.",
+                    testQuestions: [
+                        // ... 10 тест сұрағы
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            lungs: {
+                kz: {
+                    name: "Өкпе",
+                    parts: 2,
+                    function: "Өкпе - тыныс алу жүйесінің негізгі ағзасы. Ол кеуде қуысында орналасқан және газ алмасу процесін жүзеге асырады. Өкпелер арқылы оттегі қанға өтеді, ал көмірқышқыл газы сыртқа шығарылады. Өкпе альвеолалардан тұрады - бұл шағын кешендер, олардың жалпы ауданы 70-100 шаршы метрді құрайды.",
+                    details: {
+                        parts: [
+                            { name: "Сол өкпе", location: "left", description: "2 бөлімшеден тұрады" },
+                            { name: "Оң өкпе", location: "right", description: "3 бөлімшеден тұрады" },
+                            { name: "Кеуде қабырғасы", location: "outer", description: "Өкпені қорғайды" }
+                        ]
+                    },
+                    fact: "Өкпеде 300-500 миллион альвеола бар, олардың жалпы ауданы теннис кортынан үлкен. Адам күніне шамамен 11,000 литр ауа жұтады.",
+                    testQuestions: [
+                        {
+                            question: "Өкпенің негізгі функциясы қандай?",
+                            options: [
+                                "Қан айналымы",
+                                "Газ алмасу",
+                                "Тамақ қорыту",
+                                "Зәр шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            liver: {
+                kz: {
+                    name: "Бауыр",
+                    parts: 2,
+                    function: "Бауыр - денедегі ең ірі ішкі ағза. Ол зат алмасу, детоксикация, заттарды синтездеу және сақтау функцияларын орындайды. Бауыр қанды тазартады, өт шығарады, қан үю факторларын түзеді және қоректік заттарды жинақтайды.",
+                    details: {
+                        parts: [
+                            { name: "Оң бөлік", location: "right", description: "Ірі бөлік" },
+                            { name: "Сол бөлік", location: "left", description: "Кіші бөлік" },
+                            { name: "Өт жолы", location: "bottom", description: "Өт шығарады" }
+                        ]
+                    },
+                    fact: "Бауыр 500-ден астам функцияны орындайды және өзін толық жаңарта алады. Ол денедегі ең ірі ішкі ағза болып табылады.",
+                    testQuestions: [
+                        {
+                            question: "Бауырдың негізгі функциясы қандай?",
+                            options: [
+                                "Тыныс алу",
+                                "Зат алмасу, детоксикация және заттарды синтездеу",
+                                "Қан айналымы",
+                                "Зәр шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            stomach: {
+                kz: {
+                    name: "Асқазан",
+                    parts: 4,
+                    function: "Асқазан - ас қорыту жүйесінің маңызды бөлігі. Ол тамақты қабылдап, механикалық және химиялық түрде өңдейді. Асқазан ас қышқылы мен ферменттер бөліп шығару арқылы тамақты ыдыратады.",
+                    details: {
+                        parts: [
+                            { name: "Кардия", location: "top", description: "Өңешпен байланысады" },
+                            { name: "Түбі", location: "upper", description: "Ауа жинайды" },
+                            { name: "Денесі", location: "middle", description: "Негізгі қызмет" },
+                            { name: "Пилорикалық бөлік", location: "bottom", description: "Он екі ішекке өтеді" }
+                        ]
+                    },
+                    fact: "Асқазан шырышты қабырғасы күніне 2 литр шырыш бөледі. Асқазан сөлінің pH деңгейі 1,5-3,5 аралығында, бұл оны адам денесіндегі ең қышқыл орта етеді.",
+                    testQuestions: [
+                        {
+                            question: "Асқазанның негізгі функциясы қандай?",
+                            options: [
+                                "Тыныс алу",
+                                "Тамақты қорыту",
+                                "Қан айналымы",
+                                "Зәр шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            intestines: {
+                kz: {
+                    name: "Ішек",
+                    parts: 2,
+                    function: "Ішек - ас қорыту жүйесінің негізгі бөлігі. Ол асқазаннан кейін орналасқан және қоректік заттарды сіңіруге жауапты. Ішек жіңішке ішек пен қалың ішектен тұрады.",
+                    details: {
+                        parts: [
+                            { name: "Жіңішке ішек", location: "top", description: "Қоректік заттарды сіңіреді" },
+                            { name: "Қалың ішек", location: "bottom", description: "Су сіңіреді" },
+                            { name: "Тік ішек", location: "bottom-right", description: "Зәр шығарады" }
+                        ]
+                    },
+                    fact: "Ішекте 100 триллион бактерия тіршілік етеді, бұл дене жасушаларынан 10 есе көп. Жіңішке ішектің ұзындығы шамамен 6-7 метрді құрайды.",
+                    testQuestions: [
+                        {
+                            question: "Ішектің негізгі функциясы қандай?",
+                            options: [
+                                "Тыныс алу",
+                                "Қоректік заттарды сіңіру",
+                                "Қан айналымы",
+                                "Дыбыс шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            kidneys: {
+                kz: {
+                    name: "Бүйрек",
+                    parts: 2,
+                    function: "Бүйрек - зәр шығару жүйесінің негізгі ағзасы. Ол қанды тазартады, зәр түзеді және денедегі су-тұз балансын реттейді. Бүйректер белдің екі жағында орналасқан.",
+                    details: {
+                        parts: [
+                            { name: "Бүйрек қабығы", location: "outer", description: "Сүзгі" },
+                            { name: "Бүйрек миы", location: "inner", description: "Қан тамырлары" },
+                            { name: "Бүйрек лоханкасы", location: "center", description: "Зәр жинайды" }
+                        ]
+                    },
+                    fact: "Бүйрек күніне 180 литр қанды сүзеді, бірақ тек 1,5 литр зәр шығарады. Әр бүйрек шамамен 1 миллион нефроннан тұрады.",
+                    testQuestions: [
+                        {
+                            question: "Бүйректің негізгі функциясы қандай?",
+                            options: [
+                                "Тыныс алу",
+                                "Қанды тазарту және зәр түзу",
+                                "Тамақ қорыту",
+                                "Дыбыс шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            },
+            skeleton: {
+                kz: {
+                    name: "Қаңқа",
+                    parts: 4,
+                    function: "Қаңқа - дененің негізгі тірек жүйесі. Денеге пішін береді, ішкі ағзаларды қорғайды, қозғалысқа мүмкіндік береді және қан жасушаларын өндіреді. Қаңқа сүйектерден, буындардан және шеміршектерден тұрады.",
+                    details: {
+                        parts: [
+                            { name: "Бас сүйек", location: "top", description: "Миды және сезім ағзаларын қорғайды" },
+                            { name: "Омыртқа бағанасы", location: "center", description: "Дененің негізгі тірегі, жүйке жүйесін қорғайды" },
+                            { name: "Кеуде қаңқасы", location: "upper", description: "Жүрек пен өкпелерді қорғайды" },
+                            { name: "Қол-аяқ сүйектері", location: "bottom", description: "Қозғалысқа мүмкіндік береді" }
+                        ]
+                    },
+                    fact: "Адам қаңқасы 206 сүйектен тұрады, бұл жаңа туған нәрестеде 270-ке жуық сүйек болады. Адамның ең ұзын сүйегі - саны.",
+                    testQuestions: [
+                        {
+                            question: "Қаңқаның негізгі функциясы қандай?",
+                            options: [
+                                "Тыныс алу",
+                                "Денеге тірек болу және қорғау",
+                                "Тамақ қорыту",
+                                "Зәр шығару"
+                            ],
+                            correctAnswer: 1
+                        },
+                        // ... 9 басқа сұрақ
+                    ]
+                },
+                // ... ru және en нұсқалары
+            }
+        };
+
+        // Барлық ағзалар үшін ru және en нұсқаларын толықтыру
+        Object.keys(organData).forEach(organKey => {
+            const organ = organData[organKey];
+            if (!organ.ru) organ.ru = { ...organ.kz, name: organ.kz.name === "Ми" ? "Мозг" : 
+                                                      organ.kz.name === "Жүрек" ? "Сердце" :
+                                                      organ.kz.name === "Өкпе" ? "Легкие" :
+                                                      organ.kz.name === "Бауыр" ? "Печень" :
+                                                      organ.kz.name === "Асқазан" ? "Желудок" :
+                                                      organ.kz.name === "Ішек" ? "Кишечник" :
+                                                      organ.kz.name === "Бүйрек" ? "Почки" : "Скелет" };
+            if (!organ.en) organ.en = { ...organ.kz, name: organ.kz.name === "Ми" ? "Brain" : 
+                                                      organ.kz.name === "Жүрек" ? "Heart" :
+                                                      organ.kz.name === "Өкпе" ? "Lungs" :
+                                                      organ.kz.name === "Бауыр" ? "Liver" :
+                                                      organ.kz.name === "Асқазан" ? "Stomach" :
+                                                      organ.kz.name === "Ішек" ? "Intestines" :
+                                                      organ.kz.name === "Бүйрек" ? "Kidneys" : "Skeleton" };
+        });
+
+        // Ағза суреттерінің жолдары
+        const organImages = {
+            brain: 'images/brain.png',
+            heart: 'images/heart.png',
+            lungs: 'images/lungs.png',
+            liver: 'images/liver.png',
+            stomach: 'images/stomach.png',
+            intestines: 'images/intestines.png',
+            kidneys: 'images/kidneys.png',
+            skeleton: 'images/skeleton.png'
+        };
+
+        // 3D МОДЕЛЬДЕРДІҢ БАЗАСЫ
+        const organ3DModels = {
+            heart: {
+                embedUrl: "https://sketchfab.com/models/168b474fba564f688048212e99b4159d/embed",
+                type: "sketchfab"
+            },
+            brain: {
+                embedUrl: "https://sketchfab.com/models/f5177aa5722a46e286114b155a4a3490/embed",
+                type: "sketchfab"
+            },
+            lungs: {
+                embedUrl: "https://sketchfab.com/models/6299e58c80ce41e7ae2a064c3ed2754e/embed",
+                type: "sketchfab"
+            },
+            liver: {
+                embedUrl: "https://sketchfab.com/models/08ee1a75c6fa437297848027c1baa94c/embed",
+                type: "sketchfab"
+            },
+            stomach: {
+                embedUrl: "https://sketchfab.com/models/a322aecd494443859caefbbc7205c4be/embed",
+                type: "sketchfab"
+            },
+            intestines: {
+                embedUrl: "https://sketchfab.com/models/ba6f67ee78f249dd85ce316379d10629/embed",
+                type: "sketchfab"
+            },
+            kidneys: {
+                embedUrl: "https://sketchfab.com/models/686992c2a7fb456eaa8997b0366f4062/embed",
+                type: "sketchfab"
+            },
+            skeleton: {
+                embedUrl: "https://sketchfab.com/models/6a7a537a71444f6e8201e18a685a013d/embed?autostart=1&camera=0&preload=1&dnt=1",
+                type: "sketchfab"
+            }
+        };
+
+        // 3D Модель компоненті
+        const Organ3DModel = ({ organType, language = 'kz' }) => {
+            const model = organ3DModels[organType];
+            
+            if (!model) {
+                return (
+                    <div style={{width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+                        <div style={{fontSize: '4em', marginBottom: '20px'}}>
+                            {organType === 'brain' ? '🧠' :
+                             organType === 'heart' ? '❤️' :
+                             organType === 'lungs' ? '🫁' :
+                             organType === 'liver' ? '🟫' :
+                             organType === 'stomach' ? '🟨' :
+                             organType === 'intestines' ? '🟠' :
+                             organType === 'kidneys' ? '🟦' :
+                             organType === 'skeleton' ? '🦴' : '🔬'}
+                        </div>
+                        <h3 style={{color: 'var(--dark-color)', marginBottom: '20px'}}>
+                            {organData[organType]?.[language]?.name || organType}
+                        </h3>
+                        <p style={{color: '#6c757d', textAlign: 'center'}}>
+                            {language === 'kz' ? '3D модель әлі қосылмаған' :
+                             language === 'ru' ? '3D модель еще не добавлена' :
+                             '3D model not yet added'}
+                        </p>
+                    </div>
+                );
+            }
+
+            if (model.type === "sketchfab") {
+                return (
+                    <div className="sketchfab-embed-wrapper">
+                        <iframe 
+                            title={`3d ${organData[organType]?.[language]?.name || organType} модель`}
+                            frameBorder="0" 
+                            allowFullScreen 
+                            mozallowfullscreen="true" 
+                            webkitallowfullscreen="true" 
+                            allow="autoplay; fullscreen; xr-spatial-tracking" 
+                            xr-spatial-tracking 
+                            execution-while-out-of-viewport 
+                            execution-while-not-rendered 
+                            web-share 
+                            width="100%" 
+                            height="100%" 
+                            src={model.embedUrl}
+                        >
+                        </iframe>
+                    </div>
+                );
+            }
+
+            return (
+                <div style={{width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                    <p>Бұл типтегі модель әлі қолдауы жоқ</p>
+                </div>
+            );
+        };
+
+        // Тест компоненті - ӘР АҒЗА ҮШІН БӨЛЕК КОМПОНЕНТ
+        const OrganTest = ({ questions, language = 'kz', organKey }) => {
+            // Әр ағзаның тесті үшін бөлек state
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [selectedAnswers, setSelectedAnswers] = useState([]);
+            const [showResults, setShowResults] = useState(false);
+            const [showCorrectAnswer, setShowCorrectAnswer] = useState(false);
+            
+            const handleAnswerSelect = (answerIndex) => {
+                const newSelectedAnswers = [...selectedAnswers];
+                newSelectedAnswers[currentQuestion] = answerIndex;
+                setSelectedAnswers(newSelectedAnswers);
+                
+                // Жауап таңдалғаннан кейін дұрыс жауапты көрсету
+                if (answerIndex !== questions[currentQuestion].correctAnswer) {
+                    setShowCorrectAnswer(true);
+                } else {
+                    setShowCorrectAnswer(false);
+                }
+            };
+            
+            const handleNextQuestion = () => {
+                if (currentQuestion < questions.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                    setShowCorrectAnswer(false);
+                } else {
+                    setShowResults(true);
+                }
+            };
+            
+            const handlePreviousQuestion = () => {
+                if (currentQuestion > 0) {
+                    setCurrentQuestion(currentQuestion - 1);
+                    setShowCorrectAnswer(false);
+                }
+            };
+            
+            const handleRestartTest = () => {
+                setCurrentQuestion(0);
+                setSelectedAnswers([]);
+                setShowResults(false);
+                setShowCorrectAnswer(false);
+            };
+            
+            const calculateScore = () => {
+                let correct = 0;
+                questions.forEach((question, index) => {
+                    if (selectedAnswers[index] === question.correctAnswer) {
+                        correct++;
+                    }
+                });
+                return correct;
+            };
+            
+            if (questions.length === 0) {
+                return (
+                    <div className="test-section">
+                        <h3>
+                            {language === 'kz' ? 'Тест сұрақтары' :
+                             language === 'ru' ? 'Тестовые вопросы' :
+                             'Test Questions'}
+                        </h3>
+                        <p>
+                            {language === 'kz' ? 'Бұл ағза үшін тест сұрақтары әлі дайындалмаған.' :
+                             language === 'ru' ? 'Тестовые вопросы для этого органа еще не подготовлены.' :
+                             'Test questions for this organ are not yet prepared.'}
+                        </p>
+                    </div>
+                );
+            }
+            
+            if (showResults) {
+                const score = calculateScore();
+                const percentage = Math.round((score / questions.length) * 100);
+                
+                return (
+                    <div className="test-section">
+                        <h3>
+                            {language === 'kz' ? 'Тест нәтижесі' :
+                             language === 'ru' ? 'Результат теста' :
+                             'Test Results'}
+                        </h3>
+                        <div className="test-results">
+                            <h4>
+                                {language === 'kz' ? 'Сіз ' + score + ' / ' + questions.length + ' сұраққа дұрыс жауап бердіңіз' :
+                                 language === 'ru' ? 'Вы ответили правильно на ' + score + ' из ' + questions.length + ' вопросов' :
+                                 'You answered ' + score + ' out of ' + questions.length + ' questions correctly'}
+                            </h4>
+                            <p>{percentage}%</p>
+                            
+                            {/* Әрбір сұрақтың нәтижесін көрсету */}
+                            {questions.map((question, index) => (
+                                <div key={index} className="question-review">
+                                    <p><strong>{index + 1}. {question.question}</strong></p>
+                                    <p>
+                                        {language === 'kz' ? 'Сіздің жауабыңыз: ' :
+                                         language === 'ru' ? 'Ваш ответ: ' :
+                                         'Your answer: '}
+                                        <span style={{color: selectedAnswers[index] === question.correctAnswer ? '#28a745' : '#dc3545', fontWeight: 'bold'}}>
+                                            {question.options[selectedAnswers[index]]}
+                                        </span>
+                                    </p>
+                                    {selectedAnswers[index] !== question.correctAnswer && (
+                                        <p className="correct-answer">
+                                            {language === 'kz' ? 'Дұрыс жауап: ' :
+                                             language === 'ru' ? 'Правильный ответ: ' :
+                                             'Correct answer: '}
+                                            {question.options[question.correctAnswer]}
+                                        </p>
+                                    )}
+                                </div>
+                            ))}
+                            
+                            <button className="model-btn" onClick={handleRestartTest} style={{marginTop: '15px'}}>
+                                {language === 'kz' ? 'Тестті қайта бастау' :
+                                 language === 'ru' ? 'Начать тест заново' :
+                                 'Restart Test'}
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+            
+            const question = questions[currentQuestion];
+            const selectedAnswer = selectedAnswers[currentQuestion];
+            
+            return (
+                <div className="test-section">
+                    <h3>
+                        {language === 'kz' ? 'Тест сұрақтары' :
+                         language === 'ru' ? 'Тестовые вопросы' :
+                         'Test Questions'} ({currentQuestion + 1}/{questions.length})
+                    </h3>
+                    
+                    <div className="test-question">
+                        <h4>{question.question}</h4>
+                        <div className="test-options">
+                            {question.options.map((option, index) => {
+                                let optionClass = 'test-option';
+                                if (selectedAnswer === index) {
+                                    optionClass += ' selected';
+                                    if (showCorrectAnswer && index !== question.correctAnswer) {
+                                        optionClass += ' incorrect';
+                                    }
+                                }
+                                if (showCorrectAnswer && index === question.correctAnswer) {
+                                    optionClass += ' correct';
+                                }
+                                
+                                return (
+                                    <div
+                                        key={index}
+                                        className={optionClass}
+                                        onClick={() => handleAnswerSelect(index)}
+                                    >
+                                        {option}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        
+                        {/* Дұрыс жауапты көрсету */}
+                        {showCorrectAnswer && (
+                            <div style={{marginTop: '15px', padding: '10px', background: '#d4edda', borderRadius: '5px', borderLeft: '4px solid #28a745'}}>
+                                <strong>
+                                    {language === 'kz' ? 'Дұрыс жауап: ' :
+                                     language === 'ru' ? 'Правильный ответ: ' :
+                                     'Correct answer: '}
+                                </strong>
+                                {question.options[question.correctAnswer]}
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className="model-controls">
+                        <button 
+                            className="model-btn" 
+                            onClick={handlePreviousQuestion}
+                            disabled={currentQuestion === 0}
+                        >
+                            {language === 'kz' ? 'Алдыңғы' :
+                             language === 'ru' ? 'Предыдущий' :
+                             'Previous'}
+                        </button>
+                        
+                        <button 
+                            className="model-btn" 
+                            onClick={handleNextQuestion}
+                            disabled={selectedAnswer === undefined}
+                        >
+                            {currentQuestion < questions.length - 1 ? 
+                                (language === 'kz' ? 'Келесі' :
+                                 language === 'ru' ? 'Следующий' :
+                                 'Next') :
+                                (language === 'kz' ? 'Тестті аяқтау' :
+                                 language === 'ru' ? 'Завершить тест' :
+                                 'Finish Test')
+                            }
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Ағза суреті компоненті
+        const OrganImage = ({ organType, size = '40px', language = 'kz' }) => {
+            if (!organType || !organImages[organType]) {
+                return (
+                    <div style={{ 
+                        width: size, 
+                        height: size,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#f0f0f0',
+                        borderRadius: '5px',
+                        fontSize: '1.5em'
+                    }}>
+                        {organType === 'brain' ? '🧠' :
+                         organType === 'heart' ? '❤️' :
+                         organType === 'lungs' ? '🫁' :
+                         organType === 'liver' ? '🟫' :
+                         organType === 'stomach' ? '🟨' :
+                         organType === 'intestines' ? '🟠' :
+                         organType === 'kidneys' ? '🟦' :
+                         organType === 'skeleton' ? '🦴' : '🔬'}
+                    </div>
+                );
+            }
+            
+            const altText = organData[organType]?.[language]?.name || organType;
+            
+            return (
+                <img 
+                    src={organImages[organType]} 
+                    alt={altText}
+                    style={{ 
+                        width: size, 
+                        height: size,
+                        objectFit: 'contain'
+                    }}
+                />
+            );
+        };
+
+        // Негізгі компонент
+        const AnatomyLab = () => {
+            const [currentLanguage, setCurrentLanguage] = useState('kz');
+            const [selectedOrgan, setSelectedOrgan] = useState(null);
+            
+            // Ағзаны таңдау функциясы
+            const handleOrganSelect = (organType) => {
+                setSelectedOrgan(organType);
+            };
+            
+            // Тілді өзгерту функциясы
+            const handleLanguageChange = (lang) => {
+                setCurrentLanguage(lang);
+            };
+            
+            // Ағза туралы ақпаратты көрсету
+            const renderOrganDetail = () => {
+                if (!selectedOrgan) return null;
+                
+                const organ = organData[selectedOrgan];
+                if (!organ) return null;
+                
+                const organDataInLang = organ[currentLanguage];
+                
+                return (
+                    <div className="organ-detail" style={{display: 'flex', flexDirection: 'column'}}>
+                        <div className="organ-image-container">
+                            <Organ3DModel organType={selectedOrgan} language={currentLanguage} />
+                        </div>
+                        
+                        <div className="organ-info">
+                            <h2>{organDataInLang.name}</h2>
+                            <p><strong>
+                                {currentLanguage === 'kz' ? 'Негізгі функциясы:' : 
+                                 currentLanguage === 'ru' ? 'Основная функция:' : 'Main function:'}
+                            </strong> {organDataInLang.function}</p>
+                            
+                            <p><strong>
+                                {currentLanguage === 'kz' ? 'Бөлімдер саны:' : 
+                                 currentLanguage === 'ru' ? 'Количество частей:' : 'Number of parts:'}
+                            </strong> {organDataInLang.parts}</p>
+                            
+                            {organDataInLang.details && (
+                                <>
+                                    <h3 style={{marginTop: '20px', color: 'var(--dark-color)'}}>
+                                        {currentLanguage === 'kz' ? 'Бөлімдері:' : 
+                                         currentLanguage === 'ru' ? 'Части:' : 'Parts:'}
+                                    </h3>
+                                    <ul style={{marginLeft: '20px'}}>
+                                        {organDataInLang.details.parts.map((part, index) => (
+                                            <li key={index} style={{marginBottom: '10px'}}>
+                                                <strong>{part.name}:</strong> {part.description}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
+                            )}
+                            
+                            <div className="organ-fact">
+                                <strong>
+                                    {currentLanguage === 'kz' ? 'Қызықты факт:' : 
+                                     currentLanguage === 'ru' ? 'Интересный факт:' : 'Interesting fact:'}
+                                </strong> {organDataInLang.fact}
+                            </div>
+                            
+                            {/* Тест сұрақтары - ӘР АҒЗА ҮШІН БӨЛЕК КОМПОНЕНТ ЖӘНЕ KEY */}
+                            <OrganTest 
+                                key={selectedOrgan} // Бұл әр ағза үшін компонентті толық жаңартады
+                                questions={organDataInLang.testQuestions || []} 
+                                language={currentLanguage}
+                                organKey={selectedOrgan}
+                            />
+                        </div>
+                    </div>
+                );
+            };
+            
+            return (
+                <div className="main-container">
+                    <div className="header">
+                        <h1>🎓 Виртуальды Анатомия Зертханасы</h1>
+                        <p>Адам денесінің құрылымын интерактивті түрде зерттеңіз</p>
+                    </div>
+                    
+                    <div className="content">
+                        <div className="image-section">
+                            <div className="human-image-container">
+                                <img src="https://img.freepik.com/free-vector/human-model-with-organs_1308-24148.jpg?w=360" 
+                                     alt="Адам денесі" 
+                                     className="human-image" />
+                            </div>
+                            
+                            <div className="language-selector">
+                                <h5>Тілді таңдаңыз / Select language:</h5>
+                                <div className="language-buttons">
+                                    <button 
+                                        className={`lang-btn ${currentLanguage === 'kz' ? 'active' : ''}`}
+                                        onClick={() => handleLanguageChange('kz')}
+                                    >
+                                        Қазақша
+                                    </button>
+                                    <button 
+                                        className={`lang-btn ${currentLanguage === 'ru' ? 'active' : ''}`}
+                                        onClick={() => handleLanguageChange('ru')}
+                                    >
+                                        Русский
+                                    </button>
+                                    <button 
+                                        className={`lang-btn ${currentLanguage === 'en' ? 'active' : ''}`}
+                                        onClick={() => handleLanguageChange('en')}
+                                    >
+                                        English
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <h5>Ағзаларды таңдаңыз:</h5>
+                            <div className="organ-buttons">
+                                {Object.keys(organData).map(organType => (
+                                    <button
+                                        key={organType}
+                                        className={`organ-btn ${selectedOrgan === organType ? 'active' : ''}`}
+                                        onClick={() => handleOrganSelect(organType)}
+                                    >
+                                        <span className="organ-icon">
+                                            <OrganImage 
+                                                organType={organType} 
+                                                size="40px" 
+                                                language={currentLanguage} 
+                                            />
+                                        </span>
+                                        <span className="organ-name">
+                                            {organData[organType][currentLanguage].name}
+                                        </span>
+                                        {organ3DModels[organType] && (
+                                            <span style={{marginLeft: 'auto', fontSize: '12px', color: 'var(--primary-color)'}}>
+                                                3D
+                                            </span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        <div className="controls-section">
+                            <div className="info-section">
+                                {!selectedOrgan ? (
+                                    <div className="default-message">
+                                        <div style={{width: '100%', height: '400px', marginBottom: '20px'}}>
+                                            <Organ3DModel organType="skeleton" language={currentLanguage} />
+                                        </div>
+                                        <div>
+                                            <div style={{fontSize: '4em'}}>👆</div>
+                                            <p>
+                                                {currentLanguage === 'kz' ? 'Ағза туралы ақпаратты көру үшін сол жақтағы ағзаны таңдаңыз' :
+                                                 currentLanguage === 'ru' ? 'Чтобы увидеть информацию об органе, выберите орган слева' :
+                                                 'To view organ information, select an organ on the left'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    renderOrganDetail()
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // React компонентін DOM-ға қосу
+        ReactDOM.render(<AnatomyLab />, document.getElementById('root'));
+    </script>
+</body>
+</html>
